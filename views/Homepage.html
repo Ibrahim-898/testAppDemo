@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduPrep - Learning Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)), 
+                  url('https://images.unsplash.com/photo-1522881193457-37ae97c905bf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    
+    .subject-card {
+      transition: all 0.3s ease;
+    }
+    
+    .subject-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .progress-bar {
+      transition: width 1s ease-in-out;
+    }
+    
+    @media (max-width: 768px) {
+      .hero-text {
+        font-size: 2rem;
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .subject-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Navbar -->
+  <nav class="bg-blue-700 text-white p-4 shadow-md flex justify-between items-center fixed top-0 left-0 w-full z-20">
+    <div class="flex items-center">
+      <i class="fas fa-graduation-cap text-2xl mr-2"></i>
+      <h1 class="text-2xl font-bold">EduPrep</h1>
+    </div>
+    
+    <!-- Desktop Menu -->
+    <div class="hidden md:flex items-center space-x-6">
+      <a href="#" class="hover:bg-blue-600 px-3 py-2 rounded-lg transition">
+        <i class="fas fa-home mr-1"></i> Home
+      </a>
+      <a href="#" class="hover:bg-blue-600 px-3 py-2 rounded-lg transition">
+        <i class="fas fa-chart-line mr-1"></i> Performance
+      </a>
+      <a href="#" class="hover:bg-blue-600 px-3 py-2 rounded-lg transition">
+        <i class="fas fa-book mr-1"></i> Previous Exams
+      </a>
+      <a href="#" class="hover:bg-blue-600 px-3 py-2 rounded-lg transition">
+        <i class="fas fa-cog mr-1"></i> Settings
+      </a>
+      <div class="flex items-center ml-4 cursor-pointer" id="profile-nav-btn">
+        <img id="nav-profile-img" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1160&q=80" alt="User" class="w-8 h-8 rounded-full object-cover">
+        <span class="ml-2" id="nav-profile-name">John Doe</span>
+      </div>
+    </div>
+    
+    <!-- Mobile Menu Button -->
+    <button id="menu-btn" class="text-white text-2xl focus:outline-none md:hidden">
+      <i class="fas fa-bars"></i>
+    </button>
+  </nav>
+
+  <!-- Overlay -->
+  <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-20"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed top-0 right-0 w-64 h-full bg-blue-800 text-white p-6 transform translate-x-full transition-transform duration-300 z-30">
+    <div class="flex justify-between items-center mb-8">
+      <h2 class="text-xl font-semibold">Menu</h2>
+      <button id="close-sidebar" class="text-white text-xl">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="flex items-center mb-6 p-3 bg-blue-700 rounded-lg">
+      <img id="sidebar-profile-img" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1160&q=80" alt="User" class="w-10 h-10 rounded-full object-cover">
+      <div class="ml-3">
+        <p class="font-medium" id="sidebar-profile-name">John Doe</p>
+        <p class="text-blue-200 text-sm" id="sidebar-account-type">Premium Account</p>
+      </div>
+    </div>
+    
+    <ul class="space-y-2">
+      <li>
+        <a href="#" class="flex items-center p-3 hover:bg-blue-700 rounded-lg transition" id="sidebar-profile-btn">
+          <i class="fas fa-user-circle w-5 mr-3"></i> Profile
+        </a>
+      </li>
+      <li>
+        <a href="#" class="flex items-center p-3 hover:bg-blue-700 rounded-lg transition">
+          <i class="fas fa-chart-line w-5 mr-3"></i> Performance
+        </a>
+      </li>
+      <li>
+        <a href="#" class="flex items-center p-3 hover:bg-blue-700 rounded-lg transition">
+          <i class="fas fa-history w-5 mr-3"></i> Previous Exams
+        </a>
+      </li>
+      <li>
+        <a href="#" class="flex items-center p-3 hover:bg-blue-700 rounded-lg transition">
+          <i class="fas fa-cog w-5 mr-3"></i> Settings
+        </a>
+      </li>
+      <li>
+        <a href="#" class="flex items-center p-3 hover:bg-blue-700 rounded-lg transition">
+          <i class="fas fa-question-circle w-5 mr-3"></i> Help & Support
+        </a>
+      </li>
+      <li>
+        <a href="#" class="flex items-center p-3 hover:bg-blue-700 rounded-lg transition">
+          <i class="fas fa-sign-out-alt w-5 mr-3"></i> Logout
+        </a>
+      </li>
+    </ul>
+    
+    <div class="absolute bottom-0 left-0 right-0 p-4 bg-blue-900 text-center text-sm">
+      <p>Version 2.1.0</p>
+    </div>
+  </aside>
+
+  <!-- Profile Modal -->
+  <div id="profile-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-40">
+    <div class="bg-white rounded-lg shadow-xl w-11/12 md:w-3/4 lg:w-1/2 max-w-2xl max-h-screen overflow-y-auto">
+      <div class="p-6">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-2xl font-bold text-blue-700">Profile Information</h3>
+          <button id="close-modal" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times text-xl"></i>
+          </button>
+        </div>
+        
+        <form id="profile-form" class="space-y-4">
+          <div class="flex flex-col md:flex-row items-center mb-6">
+            <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-blue-100 mb-4 md:mb-0 md:mr-6">
+              <img id="profile-preview" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1160&q=80" alt="Profile" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1">
+              <label class="block text-sm font-medium text-gray-700 mb-2">Change Profile Picture</label>
+              <input type="file" id="profile-picture" accept="image/*" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="first-name" class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+              <input type="text" id="first-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" value="John">
+            </div>
+            <div>
+              <label for="last-name" class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+              <input type="text" id="last-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" value="Doe">
+            </div>
+          </div>
+          
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+            <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" value="john.doe@example.com">
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+              <input type="tel" id="phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" value="+1 (555) 123-4567">
+            </div>
+            <div>
+              <label for="account-type" class="block text-sm font-medium text-gray-700 mb-1">Account Type</label>
+              <select id="account-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <option value="free">Free Account</option>
+                <option value="premium" selected>Premium Account</option>
+                <option value="educator">Educator Account</option>
+              </select>
+            </div>
+          </div>
+          
+          <div>
+            <label for="bio" class="block text-sm font-medium text-gray-700 mb-1">Bio</label>
+            <textarea id="bio" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">Passionate about learning and expanding my knowledge in science and mathematics.</textarea>
+          </div>
+          
+          <div class="flex justify-end space-x-3 pt-4">
+            <button type="button" id="cancel-btn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
+            <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-grow container mx-auto px-4 py-20 flex flex-col lg:flex-row gap-10 mt-16">
+    
+    <!-- Left Greeting -->
+    <div class="flex-1 flex flex-col justify-center">
+      <div>
+      <h2 class="text-4xl font-bold text-blue-700 mb-4 hero-text">Welcome to EduPrep</h2>
+      <p class="text-lg text-gray-700 mb-6">Prepare smarter with subject-wise past questions and practice sets. Choose your subject and start learning today!</p>
+      </div>
+      
+        <div class="max-w-sm p-4  rounded-xl " >
+          <a href="Liveexam" class="subject-card bg-white shadow-lg rounded-2xl p-6 flex flex-col justify-center items-center aspect-square hover:shadow-xl transition">
+        <h2 class="text-2xl text-blue-600">Live Exam</h2> 
+          </a>
+        </div>
+        
+      
+      
+      <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+        <h3 class="font-semibold text-blue-700 mb-2">Quick Tips</h3>
+        <p class="text-sm text-gray-700">
+          <i class="fas fa-lightbulb text-yellow-500 mr-1"></i> 
+          Regular practice of 30 minutes daily improves retention by 65%
+        </p>
+      </div>
+      <div>
+        <a href="/uploadQuestion">Upload Question</a>
+      </div>
+    </div>
+
+    <!-- Right Subject Cards -->
+    <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-6 subject-grid">
+      <!-- Physics -->
+      <a href="physics.html" class="subject-card bg-white shadow-lg rounded-2xl p-6 flex flex-col justify-center items-center aspect-square hover:shadow-xl transition">
+        <div class="bg-blue-100 p-4 rounded-full mb-4">
+          <i class="fas fa-atom text-4xl text-blue-600"></i>
+        </div>
+        <h3 class="text-xl font-semibold mb-2">Physics</h3>
+        <p class="text-gray-600 text-sm text-center">1256 practice questions</p>
+        <div class="w-full bg-gray-200 rounded-full h-2 mt-3">
+          <div class="bg-blue-600 h-2 rounded-full progress-bar" style="width: 65%"></div>
+        </div>
+        <p class="text-xs text-gray-500 mt-1">65% mastered</p>
+      </a>
+      
+      <!-- Chemistry -->
+      <a href="chemistry.html" class="subject-card bg-white shadow-lg rounded-2xl p-6 flex flex-col justify-center items-center aspect-square hover:shadow-xl transition">
+        <div class="bg-green-100 p-4 rounded-full mb-4">
+          <i class="fas fa-flask text-4xl text-green-600"></i>
+        </div>
+        <h3 class="text-xl font-semibold mb-2">Chemistry</h3>
+        <p class="text-gray-600 text-sm text-center">987 practice questions</p>
+        <div class="w-full bg-gray-200 rounded-full h-2 mt-3">
+          <div class="bg-green-600 h-2 rounded-full progress-bar" style="width: 45%"></div>
+        </div>
+        <p class="text-xs text-gray-500 mt-1">45% mastered</p>
+      </a>
+      
+      <!-- Math -->
+      <a href="math.html" class="subject-card bg-white shadow-lg rounded-2xl p-6 flex flex-col justify-center items-center aspect-square hover:shadow-xl transition">
+        <div class="bg-purple-100 p-4 rounded-full mb-4">
+          <i class="fas fa-square-root-alt text-4xl text-purple-600"></i>
+        </div>
+        <h3 class="text-xl font-semibold mb-2">Higher Math</h3>
+        <p class="text-gray-600 text-sm text-center">1543 practice questions</p>
+        <div class="w-full bg-gray-200 rounded-full h-2 mt-3">
+          <div class="bg-purple-600 h-2 rounded-full progress-bar" style="width: 32%"></div>
+        </div>
+        <p class="text-xs text-gray-500 mt-1">32% mastered</p>
+      </a>
+      
+      <!-- Biology -->
+      <a href="biology.html" class="subject-card bg-white shadow-lg rounded-2xl p-6 flex flex-col justify-center items-center aspect-square hover:shadow-xl transition">
+        <div class="bg-pink-100 p-4 rounded-full mb-4">
+          <i class="fas fa-dna text-4xl text-pink-600"></i>
+        </div>
+        <h3 class="text-xl font-semibold mb-2">Biology</h3>
+        <p class="text-gray-600 text-sm text-center">1120 practice questions</p>
+        <div class="w-full bg-gray-200 rounded-full h-2 mt-3">
+          <div class="bg-pink-600 h-2 rounded-full progress-bar" style="width: 78%"></div>
+        </div>
+        <p class="text-xs text-gray-500 mt-1">78% mastered</p>
+      </a>
+    </div>
+  </main>
+
+  <!-- Features Section -->
+  
+
+  <!-- Footer -->
+  <footer class="bg-blue-700 text-white py-8 mt-auto">
+    <div class="container mx-auto px-4">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="mb-4 md:mb-0">
+          <div class="flex items-center">
+            <i class="fas fa-graduation-cap text-2xl mr-2"></i>
+            <span class="text-xl font-bold">EduPrep</span>
+          </div>
+          <p class="text-blue-200 text-sm mt-1">Education for everyone, everywhere</p>
+        </div>
+        
+        <div class="flex space-x-4 mb-4 md:mb-0">
+          <a href="#" class="text-white hover:text-blue-200 transition">
+            <i class="fab fa-facebook-f text-lg"></i>
+          </a>
+          <a href="#" class="text-white hover:text-blue-200 transition">
+            <i class="fab fa-twitter text-lg"></i>
+          </a>
+          <a href="#" class="text-white hover:text-blue-200 transition">
+            <i class="fab fa-instagram text-lg"></i>
+          </a>
+          <a href="#" class="text-white hover:text-blue-200 transition">
+            <i class="fab fa-linkedin-in text-lg"></i>
+          </a>
+        </div>
+      </div>
+      
+      <div class="border-t border-blue-600 mt-6 pt-6 text-sm text-center text-blue-200">
+        <p>&copy; 2023 EduPrep Learning Platform. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    // User data model
+    let userData = {
+      firstName: "John",
+      lastName: "Doe",
+      fullName: "John Doe",
+      email: "john.doe@example.com",
+      phone: "+1 (555) 123-4567",
+      accountType: "premium",
+      bio: "Passionate about learning and expanding my knowledge in science and mathematics.",
+      profileImage: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1160&q=80"
+    };
+
+    // DOM Elements
+    const menuBtn = document.getElementById("menu-btn");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const closeSidebar = document.getElementById("close-sidebar");
+    const profileModal = document.getElementById("profile-modal");
+    const closeModal = document.getElementById("close-modal");
+    const cancelBtn = document.getElementById("cancel-btn");
+    const profileForm = document.getElementById("profile-form");
+    const profileNavBtn = document.getElementById("profile-nav-btn");
+    const sidebarProfileBtn = document.getElementById("sidebar-profile-btn");
+    const profilePictureInput = document.getElementById("profile-picture");
+    const profilePreview = document.getElementById("profile-preview");
+
+    // Sidebar functionality
+    menuBtn.addEventListener("click", () => {
+      sidebar.classList.remove("translate-x-full");
+      overlay.classList.remove("hidden");
+      document.body.style.overflow = 'hidden';
+    });
+
+    const closeSidebarFunc = () => {
+      sidebar.classList.add("translate-x-full");
+      overlay.classList.add("hidden");
+      document.body.style.overflow = 'auto';
+    };
+    
+    overlay.addEventListener("click", closeSidebarFunc);
+    closeSidebar.addEventListener("click", closeSidebarFunc);
+
+    // Profile modal functionality
+    const openProfileModal = () => {
+      // Populate form with current user data
+      document.getElementById("first-name").value = userData.firstName;
+      document.getElementById("last-name").value = userData.lastName;
+      document.getElementById("email").value = userData.email;
+      document.getElementById("phone").value = userData.phone;
+      document.getElementById("account-type").value = userData.accountType;
+      document.getElementById("bio").value = userData.bio;
+      profilePreview.src = userData.profileImage;
+      
+      // Show modal
+      profileModal.classList.remove("hidden");
+      document.body.style.overflow = 'hidden';
+    };
+
+    const closeProfileModal = () => {
+      profileModal.classList.add("hidden");
+      document.body.style.overflow = 'auto';
+    };
+
+    profileNavBtn.addEventListener("click", openProfileModal);
+    sidebarProfileBtn.addEventListener("click", openProfileModal);
+    closeModal.addEventListener("click", closeProfileModal);
+    cancelBtn.addEventListener("click", closeProfileModal);
+
+    // Handle profile picture preview
+    profilePictureInput.addEventListener("change", function() {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          profilePreview.src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Handle form submission
+    profileForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      
+      // Update user data
+      userData.firstName = document.getElementById("first-name").value;
+      userData.lastName = document.getElementById("last-name").value;
+      userData.fullName = `${userData.firstName} ${userData.lastName}`;
+      userData.email = document.getElementById("email").value;
+      userData.phone = document.getElementById("phone").value;
+      userData.accountType = document.getElementById("account-type").value;
+      userData.bio = document.getElementById("bio").value;
+      
+      // If a new profile picture was selected
+      if (profilePictureInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          userData.profileImage = e.target.result;
+          updateProfileUI();
+        }
+        reader.readAsDataURL(profilePictureInput.files[0]);
+      } else {
+        updateProfileUI();
+      }
+      
+      // Close modal
+      closeProfileModal();
+      
+      // Show success message (could be a toast notification)
+      alert("Profile updated successfully!");
+    });
+
+    // Update UI with current user data
+    function updateProfileUI() {
+      // Update navbar
+      document.getElementById("nav-profile-img").src = userData.profileImage;
+      document.getElementById("nav-profile-name").textContent = userData.fullName;
+      
+      // Update sidebar
+      document.getElementById("sidebar-profile-img").src = userData.profileImage;
+      document.getElementById("sidebar-profile-name").textContent = userData.fullName;
+      document.getElementById("sidebar-account-type").textContent = 
+        userData.accountType === "premium" ? "Premium Account" : 
+        userData.accountType === "educator" ? "Educator Account" : "Free Account";
+    }
+
+    // Animate progress bars on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      const progressBars = document.querySelectorAll('.progress-bar');
+      progressBars.forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0';
+        setTimeout(() => {
+          bar.style.width = width;
+        }, 500);
+      });
+      
+      // Initialize UI with user data
+      updateProfileUI();
+    });
+  </script>
+</body>
+</html>

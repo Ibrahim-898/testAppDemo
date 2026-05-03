@@ -1,0 +1,274 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Exam</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+
+</head>
+<body class="flex item-center justify-center h-screen bg-blue-200">
+    
+    <div id="questionsContainer"></div>
+
+    <script >
+        console.log("Script loaded");
+       fetch('/getQuestions')
+            .then(res=> res.json())
+            .then(data=> {
+                console.log('Fetch Successfully');
+                const container = document.getElementById("questionsContainer");
+
+                data.forEach((item,index)=>{
+                    const q = document.createElement("p");
+                    
+                    q.textContent = `${index+1}. ${item.question}`;
+
+                    container.appendChild(q);
+  
+                    const letter = ['A','B','C','D'];
+                    item.options.forEach((option,i)=>{
+                        const o = document.createElement("div");
+                        o.textContent =  `${letter[i]}. ${option}`;
+
+                        const radio = document.createElement("input");
+                        radio.type = "radio";
+                        radio.name = `question${index}`;
+                        radio.value = option;
+
+                        const label = document.createElement("label");
+                        label.appendChild(radio);
+                        label.appendChild(document.createTextNode(option));
+                        label.appendChild(document.createElement("br"));
+                        container.appendChild(label);
+
+
+                    });
+
+                    container.appendChild(document.createElement("br"));
+                      
+                })
+                .catch(err => console.error(err));
+                
+            });
+          
+        
+    </script>
+
+</body>
+</html> -->
+
+<!-- <? -->
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Exam | Student Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .selected-label {
+            border-color: #2563eb !important;
+            background-color: #eff6ff !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+<nav class="sticky top-0 z-50 bg-white border-b border-slate-200 px-6 py-3 shadow-sm">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+        <!-- Logo & Home Link -->
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-2">
+                <div class="bg-blue-600 text-white p-1.5 rounded-lg font-bold">EX</div>
+                <span class="font-bold text-slate-700 text-lg hidden sm:inline">OnlineExam Pro</span>
+            </div>
+            
+            <!-- Added Home Link -->
+            <div class="h-6 w-[1px] bg-slate-200 hidden md:block"></div>
+            <a href="/" class="flex items-center gap-1 text-slate-500 hover:text-blue-600 transition font-medium text-sm group">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 group-hover:-translate-y-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                Home
+            </a>
+        </div>
+        
+        <div class="flex items-center gap-4 sm:gap-8">
+            <div class="text-right">
+                <p class="text-[10px] uppercase font-bold text-slate-400 leading-none">Time Remaining</p>
+                <p id="timer" class="text-lg font-mono font-bold text-red-500">29:59</p>
+            </div>
+            <button id="submitTop" onclick="submitExam()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition cursor-pointer shadow-sm active:scale-95">
+                Finish Exam
+            </button>
+        </div>
+    </div>
+</nav>
+
+  
+   
+
+    <div class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-4 gap-6 p-4 md:p-6 flex-grow">
+        
+        <!-- Left Side: Questions -->
+        <div class="lg:col-span-3 space-y-6">
+            <div id="questionsContainer" class="space-y-6">
+                <!-- Skeleton Loader -->
+                <div class="animate-pulse space-y-4">
+                    <div class="h-32 bg-slate-200 rounded-xl"></div>
+                    <div class="h-32 bg-slate-200 rounded-xl"></div>
+                </div>
+            </div>
+            
+            <div class="flex justify-center pt-8 pb-20">
+                <button id="submitBtn" onclick="submitExam()" class="bg-slate-800 hover:bg-black text-white px-12 py-4 rounded-full font-bold shadow-lg transition transform hover:scale-105 cursor-pointer">
+                    Submit Final Answers
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Side: Navigation Sidebar -->
+        <div class="lg:col-span-1">
+            <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center justify-between">
+                    Question Navigator
+                    <span id="answeredCount" class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded">0/0</span>
+                </h3>
+                <div id="navGrid" class="grid grid-cols-5 gap-2">
+                    <!-- Nav dots generated here -->
+                </div>
+                
+                <div class="mt-6 pt-6 border-t border-slate-100 space-y-3">
+                    <div class="flex items-center text-xs text-slate-500">
+                        <div class="w-3 h-3 bg-blue-600 rounded-sm mr-2"></div> Answered
+                    </div>
+                    <div class="flex items-center text-xs text-slate-500">
+                        <div class="w-3 h-3 bg-white border border-slate-300 rounded-sm mr-2"></div> Unanswered
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let examData = [];
+
+        // 1. Fetch Questions
+        fetch('/getQuestions')
+            .then(res => res.json())
+            .then(data => {
+                examData = data;
+                const container = document.getElementById("questionsContainer");
+                const navGrid = document.getElementById("navGrid");
+                const answeredCount = document.getElementById("answeredCount");
+                
+                container.innerHTML = ""; 
+                navGrid.innerHTML = "";
+                answeredCount.textContent = `0/${data.length}`;
+
+                data.forEach((item, index) => {
+                    // Create Question Card
+                    const qCard = document.createElement("div");
+                    qCard.id = `qCard-${index}`;
+                    qCard.className = "bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all";
+                    qCard.innerHTML = `
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm">${index + 1}</span>
+                            <p class="text-lg font-semibold text-slate-800">${item.question}</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            ${item.options.map((opt, i) => `
+                                <label id="label-q${index}-${i}" class="flex items-center p-4 rounded-xl border border-slate-100 hover:bg-slate-50 cursor-pointer transition-all group relative">
+                                    <input type="radio" name="q${index}" value="${opt}" 
+                                        onchange="updateNav(${index}, this)" 
+                                        class="w-4 h-4 text-blue-600 border-slate-300 focus:ring-blue-500">
+                                    <span class="ml-3 text-slate-700 font-medium">${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div id="feedback-${index}" class="hidden mt-6 p-4 rounded-xl animate-fade-in"></div>
+                    `;
+                    container.appendChild(qCard);
+
+                    // Create Nav Button
+                    const navBtn = document.createElement("button");
+                    navBtn.id = `navBtn-${index}`;
+                    navBtn.textContent = index + 1;
+                    navBtn.onclick = () => document.getElementById(`qCard-${index}`).scrollIntoView({behavior:'smooth', block: 'center'});
+                    navBtn.className = "h-10 w-full rounded-lg border border-slate-200 text-slate-400 font-bold text-sm hover:border-blue-300 transition cursor-pointer";
+                    navGrid.appendChild(navBtn);
+                });
+            });
+
+        // Update Sidebar UI when user clicks an answer
+        function updateNav(qIndex, input) {
+            // Update nav grid color
+            const btn = document.getElementById(`navBtn-${qIndex}`);
+            btn.classList.replace("border-slate-200", "bg-blue-600");
+            btn.classList.replace("text-slate-400", "text-white");
+            btn.classList.replace("border", "border-transparent");
+
+            // Highlight selected label
+            const labels = document.querySelectorAll(`input[name="q${qIndex}"]`);
+            labels.forEach((radio, i) => {
+                const label = document.getElementById(`label-q${qIndex}-${i}`);
+                if(radio.checked) label.classList.add('selected-label');
+                else label.classList.remove('selected-label');
+            });
+
+            // Update answered count
+            const answered = document.querySelectorAll('input:checked').length;
+            document.getElementById("answeredCount").textContent = `${answered}/${examData.length}`;
+        }
+
+        // Final Submit
+        function submitExam() {
+            if(!confirm("Are you sure you want to finish the exam?")) return;
+
+            let score = 0;
+            examData.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                const feedbackDiv = document.getElementById(`feedback-${index}`);
+                const qCard = document.getElementById(`qCard-${index}`);
+                const isCorrect = selected && selected.value === item.answer;
+
+                feedbackDiv.classList.remove("hidden");
+                
+                if (isCorrect) {
+                    score++;
+                    qCard.className = "bg-green-50 p-6 rounded-2xl border-2 border-green-500 shadow-sm";
+                    feedbackDiv.innerHTML = `<p class="text-green-700 font-bold flex items-center">✅ Correct Answer</p>`;
+                } else {
+                    qCard.className = "bg-red-50 p-6 rounded-2xl border-2 border-red-400 shadow-sm";
+                    feedbackDiv.className += " bg-white border border-red-100";
+                    feedbackDiv.innerHTML = `
+                        <p class="text-red-700 font-bold mb-1">❌ Incorrect</p>
+                        <p class="text-sm text-slate-600">Correct: <span class="text-green-700 font-bold">${item.answer}</span></p>
+                        <p class="text-xs italic text-slate-400 mt-2">Note: ${item.explanation}</p>
+                    `;
+                }
+
+                // Lock inputs
+                document.querySelectorAll(`input[name="q${index}"]`).forEach(i => i.disabled = true);
+            });
+
+            // Update Header with Score
+            const container = document.getElementById("questionsContainer");
+            const scoreBanner = document.createElement("div");
+            scoreBanner.className = "bg-blue-600 text-white p-8 rounded-3xl text-center shadow-xl mb-10";
+            scoreBanner.innerHTML = `
+                <h1 class="text-4xl font-black mb-2">Exam Finished!</h1>
+                <p class="text-blue-100 text-lg">Your Score: <span class="text-white font-bold">${score} / ${examData.length}</span></p>
+            `;
+            container.prepend(scoreBanner);
+
+            document.getElementById("submitBtn").remove();
+            document.getElementById("submitTop").remove();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
